@@ -33,7 +33,7 @@ print(f"Loading {official_repo_id} from local disk on {device.upper()}...")
 tokenizer = AutoTokenizer.from_pretrained(local_model_path, local_files_only=True)
 model = AutoModelForCausalLM.from_pretrained(
     local_model_path,
-    torch_dtype=torch.float32,
+    torch_dtype=torch.bfloat16,
     attn_implementation="eager",
     local_files_only=True
 ).to(device)
