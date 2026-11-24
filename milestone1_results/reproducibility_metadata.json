@@ -1,0 +1,51 @@
+{
+  "local_node": {
+    "role": "local",
+    "cpu_name": "AMD Ryzen 7 5700X3D 8-Core Processor",
+    "os": "Windows 10 (10.0.19045)",
+    "python_version": "3.12.10",
+    "torch_version": "2.6.0+cpu",
+    "transformers_version": "4.49.0",
+    "model_id": "./llama-3.2-1b",
+    "dtype": "torch.bfloat16",
+    "logical_cores_pinned": [
+      2,
+      4
+    ],
+    "num_threads": 2
+  },
+  "edge_node": {
+    "role": "edge",
+    "cpu_name": "AMD Ryzen 7 5700X3D 8-Core Processor",
+    "os": "Windows 10 (10.0.19045)",
+    "python_version": "3.12.10",
+    "torch_version": "2.6.0+cpu",
+    "transformers_version": "4.49.0",
+    "model_id": "./llama-3.2-1b",
+    "dtype": "torch.bfloat16",
+    "logical_cores_pinned": [
+      6,
+      8,
+      10,
+      12
+    ],
+    "num_threads": 4
+  },
+  "split_points": [
+    0,
+    4,
+    8,
+    12,
+    16
+  ],
+  "bandwidths_mbps": [
+    5.0,
+    20.0,
+    50.0
+  ],
+  "repetitions": 3,
+  "held_out_turns": [
+    3,
+    8
+  ]
+}
