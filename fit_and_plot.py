@@ -212,7 +212,7 @@ def main():
     ax.set_xlabel("Split Point k (Layers 1..k Local, k+1..16 Edge)")
     ax.set_ylabel("Total TTFT (ms)")
     ax.set_title(f"TTFT vs. Split Point k at Turn {max_turn} (n = {n_max} tokens)")
-    ax.set_xticks([0, 4, 8, 12, 16])
+    ax.set_xticks(range(0, NUM_LAYERS + 1))
     ax.grid(True, linestyle="--", alpha=0.5)
     ax.legend()
     fig.tight_layout()
