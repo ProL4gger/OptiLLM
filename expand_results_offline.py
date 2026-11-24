@@ -3,7 +3,7 @@ import json
 import pandas as pd
 
 OUT_DIR = "milestone1_results"
-NEW_BANDWIDTHS_MBPS = [1.0, 2.5, 5.0, 10.0, 20.0, 35.0, 50.0, 75.0, 100.0]
+NEW_BANDWIDTHS_MBPS = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 10.0, 20.0, 35.0]
 ALL_SPLITS = list(range(17))  # k = 0, 1, ..., 16
 HIDDEN_DIM = 2048
 BYTES_PER_ELEM = 2  # bfloat16

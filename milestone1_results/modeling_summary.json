@@ -4,22 +4,22 @@
     "Linear_PerLayer": {
       "MAE_ms": 55.23,
       "RMSE_ms": 72.207,
-      "MAPE_pct": 0.25
+      "MAPE_pct": 0.24
     },
     "Linear_AvgLayer": {
       "MAE_ms": 57.22,
       "RMSE_ms": 73.751,
-      "MAPE_pct": 0.26
+      "MAPE_pct": 0.25
     },
     "Quadratic_PerLayer": {
       "MAE_ms": 56.195,
       "RMSE_ms": 72.584,
-      "MAPE_pct": 0.25
+      "MAPE_pct": 0.24
     },
     "Quadratic_AvgLayer": {
       "MAE_ms": 57.628,
       "RMSE_ms": 74.572,
-      "MAPE_pct": 0.25
+      "MAPE_pct": 0.24
     }
   },
   "linear_avg_layer_coeffs_ms": {
@@ -46,16 +46,16 @@
   },
   "t_other_linear_coeffs_ms": {
     "full_edge": [
-      13.221274253270286,
-      4.624801393298461
+      13.221274253270293,
+      4.6248013932989025
     ],
     "intermediate": [
-      26.492665080409704,
-      9.438455685480433
+      26.492665080409978,
+      9.438455685484621
     ],
     "full_local": [
-      26.624424103031462,
-      16.00831481508299
+      26.624424103031483,
+      16.008314815086248
     ]
   }
 }
