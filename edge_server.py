@@ -83,8 +83,8 @@ def profile_edge_layers(model, tokenizer, prompts: list, repetitions: int) -> li
 def main():
     torch.set_num_threads(NUM_THREADS)
     print(f"[EDGE] Loading {MODEL_ID} on cores {EDGE_CORES} ({NUM_THREADS} threads)...")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=torch.bfloat16)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, local_files_only=True)
+    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=torch.bfloat16, local_files_only=True)
     model.eval()
     verify_partition_equivalence(model, tokenizer)
 

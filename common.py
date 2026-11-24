@@ -32,7 +32,7 @@ def configure_cpu_environment(logical_cores: List[int]) -> int:
 
 
 # Deferred heavy imports until after configure_cpu_environment() can be called
-MODEL_ID = "meta-llama/Llama-3.2-1B-Instruct"
+MODEL_ID = "./llama-3.2-1b"
 HOST = "127.0.0.1"
 PORT = 5000
 
@@ -154,22 +154,21 @@ def recv_frame(sock: socket.socket) -> Tuple[Dict, bytes]:
 
 def serialize_bf16_tensor(tensor) -> Tuple[bytes, List[int]]:
     """
-    Serializes a contiguous torch.bfloat16 tensor to raw bytes (2 bytes/element).
+    Serializes a contiguous torch.bfloat16 tensor to raw bytes (2 bytes/element)
+    using its underlying PyTorch storage buffer without NumPy.
     """
     import torch
     t = tensor.detach().contiguous().to(torch.bfloat16).cpu()
-    raw = t.view(torch.uint16).numpy().tobytes()
+    raw = bytes(t.untyped_storage())
     return raw, list(t.shape)
 
 
 def deserialize_bf16_tensor(raw: bytes, shape: List[int]):
     """
-    Reconstructs a torch.bfloat16 tensor from raw wire bytes without extra copies.
+    Reconstructs a torch.bfloat16 tensor directly from raw wire bytes.
     """
-    import numpy as np
     import torch
-    arr = np.frombuffer(raw, dtype=np.uint16).reshape(shape).copy()
-    return torch.from_numpy(arr).view(torch.bfloat16)
+    return torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(shape)
 
 
 # ---------------------------------------------------------------------------

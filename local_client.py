@@ -28,7 +28,7 @@ import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
 OUT_DIR = "milestone1_results"
-REPETITIONS = 5
+REPETITIONS = 3
 MAX_NEW_TOKENS_BASELINE = 24
 
 
@@ -46,7 +46,7 @@ def run_task_4a_baseline(model, tokenizer, trace: list) -> list:
     Task 4.A: Baseline LLM Characterization on Local CPU.
     Logs full input context token count, generated response token count, and TTFT.
     """
-    print("\n[TASK 4.A] Running baseline LLM characterization...")
+    print("\n[TASK 4.A] Running baseline LLM characterization...", flush=True)
     rows = []
     with torch.no_grad():
         # Warmup
@@ -57,23 +57,23 @@ def run_task_4a_baseline(model, tokenizer, trace: list) -> list:
             inputs = tokenizer(item["prompt_text"], return_tensors="pt")
             n_in = int(inputs["input_ids"].shape[1])
 
+            # Run deterministic multi-token generation once per turn to log generated_tokens
+            t_gen0 = time.perf_counter()
+            gen_ids = model.generate(
+                **inputs,
+                max_new_tokens=MAX_NEW_TOKENS_BASELINE,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id,
+            )
+            total_gen_ms = (time.perf_counter() - t_gen0) * 1000.0
+            n_out = int(gen_ids.shape[1] - n_in)
+
             for rep in range(1, REPETITIONS + 1):
                 # Measure exact TTFT (prefill + first token selection)
                 t0 = time.perf_counter()
                 out_prefill = model(inputs["input_ids"], use_cache=False)
                 first_tok = int(torch.argmax(out_prefill.logits[:, -1, :], dim=-1).item())
                 ttft_ms = (time.perf_counter() - t0) * 1000.0
-
-                # Measure multi-token response generation to record generated token count
-                t_gen0 = time.perf_counter()
-                gen_ids = model.generate(
-                    **inputs,
-                    max_new_tokens=MAX_NEW_TOKENS_BASELINE,
-                    do_sample=False,
-                    pad_token_id=tokenizer.eos_token_id,
-                )
-                total_gen_ms = (time.perf_counter() - t_gen0) * 1000.0
-                n_out = int(gen_ids.shape[1] - n_in)
 
                 rows.append({
                     "turn": item["turn"],
@@ -85,6 +85,7 @@ def run_task_4a_baseline(model, tokenizer, trace: list) -> list:
                     "total_generation_ms": total_gen_ms,
                     "first_token_id": first_tok,
                 })
+            print(f"  [4.A] Turn {item['turn']}/{len(trace)} (n={n_in}) complete", flush=True)
     return rows
 
 
@@ -265,8 +266,8 @@ def main():
     torch.set_num_threads(NUM_THREADS)
 
     print(f"[LOCAL] Loading {MODEL_ID} on cores {LOCAL_CORES} ({NUM_THREADS} threads)...")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=torch.bfloat16)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, local_files_only=True)
+    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=torch.bfloat16, local_files_only=True)
     model.eval()
     verify_partition_equivalence(model, tokenizer)
 
