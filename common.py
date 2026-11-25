@@ -24,9 +24,11 @@ def configure_cpu_environment(logical_cores: List[int]) -> int:
 
     try:
         import psutil
-        psutil.Process().cpu_affinity(logical_cores)
+        p = psutil.Process()
+        p.cpu_affinity(logical_cores)
+        p.nice(psutil.ABOVE_NORMAL_PRIORITY_CLASS)
     except Exception as exc:
-        print(f"[WARN] Could not set CPU affinity {logical_cores}: {exc}")
+        print(f"[WARN] Could not configure CPU affinity/priority {logical_cores}: {exc}")
 
     return num_threads
 
@@ -36,10 +38,10 @@ MODEL_ID = "./llama-3.2-1b"
 HOST = "127.0.0.1"
 PORT = 5000
 
-LOCAL_CORES = [2, 4]              # Physical Cores 1 & 2 (Core 0 [0, 1] left free for OS)
-EDGE_CORES = [6, 8, 10, 12]       # Physical Cores 3, 4, 5 & 6
-SPLIT_POINTS = [0, 4, 8, 12, 16]
-BANDWIDTHS_MBPS = [5.0, 20.0, 50.0]  # Emulated throughput B in Mbps (10^6 bits/s)
+LOCAL_CORES = [2, 4, 6]              # 3 Physical Cores (Cores 1, 2, 3; Core 0 [0, 1] left free for OS)
+EDGE_CORES = [4, 6, 8, 10, 12, 14]   # 6 Physical Cores (Cores 2, 3, 4, 5, 6, 7)
+SPLIT_POINTS = list(range(17))       # All integer split points k in {0, 1, ..., 16}
+BANDWIDTHS_MBPS = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 10.0, 20.0, 35.0]  # Emulated throughput B in Mbps (10^6 bits/s)
 
 
 def get_system_metadata(role: str, logical_cores: List[int]) -> Dict:

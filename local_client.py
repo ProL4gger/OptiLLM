@@ -84,6 +84,7 @@ def run_task_4a_baseline(model, tokenizer, trace: list) -> list:
                     "ttft_ms": ttft_ms,
                     "total_generation_ms": total_gen_ms,
                     "first_token_id": first_tok,
+                    "decode_tokens_per_sec": round(n_out / (total_gen_ms / 1000.0), 3) if total_gen_ms > 0 else 0.0,
                 })
             print(f"  [4.A] Turn {item['turn']}/{len(trace)} (n={n_in}) complete", flush=True)
     return rows
@@ -258,6 +259,7 @@ def run_task_4c_partitions(sock: socket.socket, model, tokenizer, trace: list) -
                             "ttft_ms": ttft_ms,
                             "first_token_id": first_tok,
                         })
+            print(f"  [4.C] Turn {item['turn']}/{len(trace)} (n={n_tokens}) complete across k=0..16", flush=True)
     return rows
 
 

@@ -3,6 +3,7 @@ import json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from common import LOCAL_CORES, EDGE_CORES
 
 OUT_DIR = "milestone1_results"
 HIDDEN_DIM = 2048
@@ -164,7 +165,10 @@ def main():
     # -----------------------------------------------------------------------
     # Figure 1: Per-layer mean latency across layers 1..16 (Local vs Edge)
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    for inst, label in [("local", "Local (2 Cores)"), ("edge", "Edge (4 Cores)")]:
+    for inst, label in [
+        ("local", f"Local ({len(LOCAL_CORES)} Cores)"),
+        ("edge", f"Edge ({len(EDGE_CORES)} Cores)"),
+    ]:
         sub = df_4b[df_4b["instance"] == inst].groupby("layer")["layer_ms"].agg(["mean", "std"]).reset_index()
         ax.errorbar(sub["layer"], sub["mean"], yerr=sub["std"], marker="o", capsize=3, label=label)
     ax.set_xlabel("Transformer Layer Index (1..16)")
@@ -214,7 +218,7 @@ def main():
     ax.set_title(f"TTFT vs. Split Point k at Turn {max_turn} (n = {n_max} tokens)")
     ax.set_xticks(range(0, NUM_LAYERS + 1))
     ax.grid(True, linestyle="--", alpha=0.5)
-    ax.legend()
+    ax.legend(ncol=2, fontsize=8)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "fig3_split_ttft_vs_k.png"), dpi=200)
     plt.close(fig)
