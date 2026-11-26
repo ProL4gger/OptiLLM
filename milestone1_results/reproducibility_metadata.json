@@ -7,7 +7,7 @@
     "torch_version": "2.6.0+cpu",
     "transformers_version": "4.49.0",
     "model_id": "./llama-3.2-1b",
-    "dtype": "torch.bfloat16",
+    "dtype": "torch.float32",
     "logical_cores_pinned": [
       2,
       4,
@@ -23,7 +23,7 @@
     "torch_version": "2.6.0+cpu",
     "transformers_version": "4.49.0",
     "model_id": "./llama-3.2-1b",
-    "dtype": "torch.bfloat16",
+    "dtype": "torch.float32",
     "logical_cores_pinned": [
       4,
       6,

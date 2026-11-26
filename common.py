@@ -157,11 +157,11 @@ def recv_frame(sock: socket.socket) -> Tuple[Dict, bytes]:
 def serialize_bf16_tensor(tensor) -> Tuple[bytes, List[int]]:
     """
     Serializes a contiguous torch.float32 tensor to raw bytes (4 bytes/element)
-    using its underlying PyTorch storage buffer without NumPy.
+    and returns the shape for reconstruction.
     """
     import torch
     t = tensor.detach().contiguous().to(torch.float32).cpu()
-    raw = bytes(t.untyped_storage())
+    raw = t.numpy().tobytes()
     return raw, list(t.shape)
 
 
