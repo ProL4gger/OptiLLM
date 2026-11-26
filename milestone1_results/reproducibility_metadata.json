@@ -10,9 +10,10 @@
     "dtype": "torch.bfloat16",
     "logical_cores_pinned": [
       2,
-      4
+      4,
+      6
     ],
-    "num_threads": 2
+    "num_threads": 3
   },
   "edge_node": {
     "role": "edge",
@@ -24,12 +25,14 @@
     "model_id": "./llama-3.2-1b",
     "dtype": "torch.bfloat16",
     "logical_cores_pinned": [
+      4,
       6,
       8,
       10,
-      12
+      12,
+      14
     ],
-    "num_threads": 4
+    "num_threads": 6
   },
   "split_points": [
     0,
