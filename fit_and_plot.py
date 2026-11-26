@@ -7,7 +7,7 @@ from common import LOCAL_CORES, EDGE_CORES
 
 OUT_DIR = "milestone1_results"
 HIDDEN_DIM = 2048
-BYTES_PER_ELEM = 2  # torch.bfloat16
+BYTES_PER_ELEM = 4  # torch.float32
 NUM_LAYERS = 16
 
 

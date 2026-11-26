@@ -67,7 +67,7 @@ def get_system_metadata(role: str, logical_cores: List[int]) -> Dict:
         "torch_version": torch.__version__,
         "transformers_version": transformers.__version__,
         "model_id": MODEL_ID,
-        "dtype": "torch.bfloat16",
+        "dtype": "torch.float32",
         "logical_cores_pinned": logical_cores,
         "num_threads": torch.get_num_threads(),
     }
@@ -156,21 +156,21 @@ def recv_frame(sock: socket.socket) -> Tuple[Dict, bytes]:
 
 def serialize_bf16_tensor(tensor) -> Tuple[bytes, List[int]]:
     """
-    Serializes a contiguous torch.bfloat16 tensor to raw bytes (2 bytes/element)
+    Serializes a contiguous torch.float32 tensor to raw bytes (4 bytes/element)
     using its underlying PyTorch storage buffer without NumPy.
     """
     import torch
-    t = tensor.detach().contiguous().to(torch.bfloat16).cpu()
+    t = tensor.detach().contiguous().to(torch.float32).cpu()
     raw = bytes(t.untyped_storage())
     return raw, list(t.shape)
 
 
 def deserialize_bf16_tensor(raw: bytes, shape: List[int]):
     """
-    Reconstructs a torch.bfloat16 tensor directly from raw wire bytes.
+    Reconstructs a torch.float32 tensor directly from raw wire bytes.
     """
     import torch
-    return torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(shape)
+    return torch.frombuffer(bytearray(raw), dtype=torch.float32).reshape(shape)
 
 
 # ---------------------------------------------------------------------------
