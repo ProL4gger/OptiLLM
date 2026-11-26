@@ -10,7 +10,7 @@ from common import (
     get_system_metadata,
     send_frame,
     recv_frame,
-    deserialize_bf16_tensor,
+    deserialize_fp32_tensor,
     run_decoder_layers,
     verify_partition_equivalence,
 )
@@ -137,8 +137,8 @@ def main():
 
                             t_other_edge_ms = t_embed_ms + t_head_ms
                         else:
-                            # Intermediate split: receives bfloat16 activation tensor [1, n, 2048]
-                            h = deserialize_bf16_tensor(payload, header["shape"])
+                            # Intermediate split: receives float32 activation tensor [1, n, 2048]
+                            h = deserialize_fp32_tensor(payload, header["shape"])
 
                             t_comp_start = time.perf_counter()
                             h = run_decoder_layers(model, h, k, num_layers)

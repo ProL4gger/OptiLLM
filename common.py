@@ -121,7 +121,7 @@ def build_conversation_trace(tokenizer) -> List[Dict]:
 
 
 # ---------------------------------------------------------------------------
-# Exact Wire Serialization for bfloat16 Tensors & Socket Framing
+# Exact Wire Serialization for float32 Tensors & Socket Framing
 # ---------------------------------------------------------------------------
 def send_frame(sock: socket.socket, header: Dict, payload: bytes = b"") -> int:
     """
@@ -154,7 +154,7 @@ def recv_frame(sock: socket.socket) -> Tuple[Dict, bytes]:
     return header, payload
 
 
-def serialize_bf16_tensor(tensor) -> Tuple[bytes, List[int]]:
+def serialize_fp32_tensor(tensor) -> Tuple[bytes, List[int]]:
     """
     Serializes a contiguous torch.float32 tensor to raw bytes (4 bytes/element)
     and returns the shape for reconstruction.
@@ -165,7 +165,7 @@ def serialize_bf16_tensor(tensor) -> Tuple[bytes, List[int]]:
     return raw, list(t.shape)
 
 
-def deserialize_bf16_tensor(raw: bytes, shape: List[int]):
+def deserialize_fp32_tensor(raw: bytes, shape: List[int]):
     """
     Reconstructs a torch.float32 tensor directly from raw wire bytes.
     """

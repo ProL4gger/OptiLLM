@@ -1,12 +1,14 @@
 import os
 import csv
 import json
+from pyexpat import model
 import time
 import socket
 import struct
 from common import (
     configure_cpu_environment,
     LOCAL_CORES,
+    EDGE_CORES,
     MODEL_ID,
     HOST,
     PORT,
@@ -16,7 +18,7 @@ from common import (
     build_conversation_trace,
     send_frame,
     recv_frame,
-    serialize_bf16_tensor,
+    serialize_fp32_tensor,
     run_decoder_layers,
     verify_partition_equivalence,
 )
@@ -51,7 +53,9 @@ def run_task_4a_baseline(model, tokenizer, trace: list) -> list:
     with torch.no_grad():
         # Warmup
         w = tokenizer("Warmup baseline.", return_tensors="pt")
-        _ = model.generate(**w, max_new_tokens=4, do_sample=False)
+        model.generation_config.temperature = None
+        model.generation_config.top_p = None
+        _ = model.generate(**w, max_new_tokens=4, do_sample=False, pad_token_id=tokenizer.eos_token_id)
 
         for item in trace:
             inputs = tokenizer(item["prompt_text"], return_tensors="pt")
@@ -94,7 +98,7 @@ def run_task_4b_local_layers(model, tokenizer, trace: list) -> list:
     """
     Task 4.B: Per-layer prefill execution timing on the 2-core Local instance.
     """
-    print("[TASK 4.B] Profiling per-layer prefill execution on Local (2 cores)...")
+    print(f"[TASK 4.B] Profiling per-layer prefill execution on Local ({len(LOCAL_CORES)} cores)...")
     num_layers = len(model.model.layers)
     layer_times = {}
     start_ts = {}
@@ -214,7 +218,7 @@ def run_task_4c_partitions(sock: socket.socket, model, tokenizer, trace: list) -
                         t_comp_local_ms = (time.perf_counter() - t_comp0) * 1000.0
 
                         t_ser0 = time.perf_counter()
-                        act_bytes, shape = serialize_bf16_tensor(h)
+                        act_bytes, shape = serialize_fp32_tensor(h)
                         t_ser_ms = (time.perf_counter() - t_ser0) * 1000.0
 
                         t_rpc0 = time.perf_counter()
@@ -309,7 +313,7 @@ def main():
                 indent=2,
             )
 
-        print("[TASK 4.B] Requesting per-layer prefill profile from Edge (4 cores)...")
+        print(f"[TASK 4.B] Requesting per-layer prefill profile from Edge ({len(EDGE_CORES)} cores)...")
         send_frame(
             sock,
             {
