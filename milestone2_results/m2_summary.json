@@ -1,0 +1,30 @@
+{
+  "dynamic_trace_unconstrained_total_ms": {
+    "adaptive_k_star": 13127.86,
+    "full_edge_k0": 13127.86,
+    "fixed_k4": 65051.17,
+    "fixed_k8": 68544.67,
+    "fixed_k12": 72045.61,
+    "full_local_k16": 30914.56
+  },
+  "dynamic_trace_constrained_k_ge_1_total_ms": {
+    "adaptive_k_star": 25088.94,
+    "fixed_k1": 62415.09,
+    "fixed_k4": 65051.17,
+    "fixed_k8": 68544.67,
+    "full_local_k16": 30914.56,
+    "selected_k_sequence": [
+      1,
+      16,
+      1,
+      16,
+      1,
+      1,
+      16,
+      1,
+      16,
+      1
+    ]
+  },
+  "decision_latency_M17_us": 3.9201
+}

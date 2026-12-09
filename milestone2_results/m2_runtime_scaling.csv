@@ -1,0 +1,14 @@
+benchmark_type,num_layers_L,candidate_count_M,prefix_sum_O_M_us,naive_O_M2_us,speedup_factor
+Llama32_1B_Candidate_Subsets,16,2,2.5764,1.9533,0.758
+Llama32_1B_Candidate_Subsets,16,4,2.7303,3.3083,1.212
+Llama32_1B_Candidate_Subsets,16,6,2.9234,4.5568,1.559
+Llama32_1B_Candidate_Subsets,16,8,3.1751,6.2441,1.967
+Llama32_1B_Candidate_Subsets,16,10,3.352,7.5381,2.249
+Llama32_1B_Candidate_Subsets,16,12,3.4066,8.89,2.61
+Llama32_1B_Candidate_Subsets,16,14,3.6894,10.1128,2.741
+Llama32_1B_Candidate_Subsets,16,17,3.9201,12.0628,3.077
+Asymptotic_Layer_Scaling,16,17,3.8273,13.3775,3.495
+Asymptotic_Layer_Scaling,32,33,7.9305,40.369,5.09
+Asymptotic_Layer_Scaling,64,65,14.3836,134.516,9.352
+Asymptotic_Layer_Scaling,128,129,25.0756,522.3531,20.831
+Asymptotic_Layer_Scaling,256,257,50.1584,1936.6918,38.612
