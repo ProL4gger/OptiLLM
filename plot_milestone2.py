@@ -121,8 +121,8 @@ def main():
 
     sub_m17 = df_rt[df_rt["benchmark_type"] == "Llama32_1B_Candidate_Subsets"]
     ax = axes[0]
-    ax.plot(sub_m17["candidate_count_M"], sub_m17["prefix_sum_O_M_us"], marker="o", label="Prefix-Sum Solver O(M)")
-    ax.plot(sub_m17["candidate_count_M"], sub_m17["naive_O_M2_us"], marker="s", linestyle="--", label="Naive Summation O(M^2)")
+    ax.plot(sub_m17["candidate_count_M"], sub_m17["prefix_sum_O_M_us"], marker="o", label="Prefix-Sum Solver O(L + M)")
+    ax.plot(sub_m17["candidate_count_M"], sub_m17["naive_O_M2_us"], marker="s", linestyle="--", label="Naive Summation O(L · M)")
     ax.set_xlabel("Candidate Split Count M (L = 16)")
     ax.set_ylabel("Mean Decision Time (microseconds)")
     ax.set_title("Decision Latency vs. Candidate Count (Llama-3.2-1B)")
