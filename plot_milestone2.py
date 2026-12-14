@@ -9,16 +9,44 @@ M2_DIR = "milestone2_results"
 def main():
     os.makedirs(M2_DIR, exist_ok=True)
 
-    # 1. Plot 1: Measured vs. Predicted TTFT (Held-Out + Live M2 Validation)
+    # 1. Plot 1: Measured vs. Predicted TTFT (Full Range + Zoomed Live Region)
     df_held = pd.read_csv(os.path.join(M1_DIR, "summary_4d_heldout_predictions.csv"))
     df_live = pd.read_csv(os.path.join(M2_DIR, "m2_live_validation.csv"))
 
-    fig, ax = plt.subplots(figsize=(6.5, 5.5))
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.8))
+
+    # Left panel: Full validation range (0 - 31,000 ms)
+    ax = axes[0]
     ax.scatter(
         df_held["ttft_ms"],
         df_held["pred_Linear_PerLayer"],
-        alpha=0.75,
-        label="Milestone 1 Held-Out Turns (Turns 3 & 8)",
+        alpha=0.7,
+        label="M1 Held-Out Turns (Turns 3 & 8)",
+    )
+    ax.scatter(
+        df_live["meas_ttft_constrained_ms"],
+        df_live["pred_ttft_constrained_ms"],
+        marker="D",
+        s=40,
+        color="tab:red",
+        label="M2 Live Trace (k* Constrained)",
+    )
+    lim_max = max(df_held["ttft_ms"].max(), df_live["meas_ttft_constrained_ms"].max()) * 1.05
+    ax.plot([0, lim_max], [0, lim_max], "k--", label="Ideal y = x")
+    ax.set_xlabel("Measured TTFT (ms)")
+    ax.set_ylabel("Predicted TTFT (ms)")
+    ax.set_title("Full Validation Range (0–30 s)")
+    ax.grid(True, linestyle="--", alpha=0.5)
+    ax.legend(fontsize=8)
+
+    # Right panel: Zoomed operational region (0 - 6,000 ms)
+    ax = axes[1]
+    held_zoom = df_held[df_held["ttft_ms"] <= 6000]
+    ax.scatter(
+        held_zoom["ttft_ms"],
+        held_zoom["pred_Linear_PerLayer"],
+        alpha=0.7,
+        label="M1 Held-Out (<= 6 s)",
     )
     ax.scatter(
         df_live["meas_ttft_constrained_ms"],
@@ -26,15 +54,25 @@ def main():
         marker="D",
         s=45,
         color="tab:red",
-        label="Milestone 2 Live Dynamic Trace (k* Constrained)",
+        label="M2 Live Constrained (k* in 1..16)",
     )
-    lim_max = max(df_held["ttft_ms"].max(), df_live["meas_ttft_constrained_ms"].max()) * 1.05
-    ax.plot([0, lim_max], [0, lim_max], "k--", label="Ideal y = x")
+    ax.scatter(
+        df_live["meas_ttft_unconstrained_ms"],
+        df_live["pred_ttft_unconstrained_ms"],
+        marker="s",
+        s=35,
+        color="tab:green",
+        label="M2 Live Unconstrained (k* = 0)",
+    )
+    ax.plot([0, 6000], [0, 6000], "k--", label="Ideal y = x")
+    ax.set_xlim(0, 6000)
+    ax.set_ylim(0, 6000)
     ax.set_xlabel("Measured TTFT (ms)")
     ax.set_ylabel("Predicted TTFT (ms)")
-    ax.set_title("Model Validation: Measured vs. Predicted TTFT")
+    ax.set_title("Zoomed Operational Region (0–6 s)")
     ax.grid(True, linestyle="--", alpha=0.5)
-    ax.legend()
+    ax.legend(fontsize=8)
+
     fig.tight_layout()
     fig.savefig(os.path.join(M2_DIR, "m2_fig1_measured_vs_predicted.png"), dpi=220)
     plt.close(fig)
